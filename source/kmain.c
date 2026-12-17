@@ -1,3 +1,5 @@
+#include "frame_buffer.h"
+
 int sum_of_three(int a, int b, int c)
 {
     return a + b + c;
@@ -15,9 +17,12 @@ int square(int a)
 
 int kmain(void)
 {
-    int result1 = sum_of_three(1, 2, 3);
-    int result2 = multiply_two(4, 5);
-    int result3 = square(7);
+    fb_clear();
+    fb_set_colour(7, 0);
+    fb_write_string("Tiny OS framebuffer is working!\n");
+    fb_write_string("Part 1 Task 3");
 
-    return result1 + result2 + result3;
+    return sum_of_three(1, 2, 3)
+         + multiply_two(4, 5)
+         + square(7);
 }

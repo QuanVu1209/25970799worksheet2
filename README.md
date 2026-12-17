@@ -35,3 +35,20 @@ square(7) = 49
 Total = 75 = 0x4B
 
 The kernel disassembly confirms that the loader calls kmain and copies the result from EAX to EBX.
+## Part 1 - Task 3: Framebuffer
+
+The framebuffer driver writes text to VGA memory at address `0xB8000`.
+
+Implemented functions include:
+
+- `fb_clear`
+- `fb_write_char`
+- `fb_write_string`
+- `fb_move`
+- `fb_set_colour`
+
+The kernel calls the framebuffer functions to display:
+
+```text
+Tiny OS framebuffer is working!
+Part 1 Task 3

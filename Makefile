@@ -1,11 +1,11 @@
-OBJECTS = source/loader.o source/kmain.o
+OBJECTS = source/loader.o source/kmain.o drivers/frame_buffer.o
 
 AS = nasm
 ASFLAGS = -f elf32
 
 CC = gcc
 CFLAGS = -m32 -ffreestanding -fno-pie -fno-stack-protector \
-         -nostdinc -fno-builtin -Wall -Wextra -Werror -c
+         -nostdinc -fno-builtin -I drivers -Wall -Wextra -Werror -c
 
 LDFLAGS = -T source/link.ld -m elf_i386
 
@@ -15,6 +15,9 @@ source/loader.o: source/loader.asm
 	$(AS) $(ASFLAGS) $< -o $@
 
 source/kmain.o: source/kmain.c
+	$(CC) $(CFLAGS) $< -o $@
+
+drivers/frame_buffer.o: drivers/frame_buffer.c drivers/frame_buffer.h
 	$(CC) $(CFLAGS) $< -o $@
 
 kernel.elf: $(OBJECTS)
