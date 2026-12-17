@@ -1,4 +1,4 @@
-OBJECTS = source/loader.o source/kmain.o drivers/frame_buffer.o drivers/io.o drivers/pic.o
+OBJECTS = source/loader.o source/kmain.o drivers/frame_buffer.o drivers/io.o drivers/pic.o drivers/interrupts.o drivers/interrupt_asm.o drivers/interrupt_handlers.o
 
 AS = nasm
 ASFLAGS = -f elf32
@@ -28,6 +28,15 @@ drivers/io.o: drivers/io.s
 
 kernel.elf: $(OBJECTS)
 	ld $(LDFLAGS) $(OBJECTS) -o kernel.elf
+
+drivers/interrupts.o: drivers/interrupts.c drivers/interrupts.h drivers/pic.h drivers/io.h
+	$(CC) $(CFLAGS) $< -o $@
+
+drivers/interrupt_asm.o: drivers/interrupt_asm.s
+	$(AS) $(ASFLAGS) $< -o $@
+
+drivers/interrupt_handlers.o: drivers/interrupt_handlers.s
+	$(AS) $(ASFLAGS) $< -o $@
 
 iso/boot/kernel.elf: kernel.elf
 	cp kernel.elf iso/boot/kernel.elf
