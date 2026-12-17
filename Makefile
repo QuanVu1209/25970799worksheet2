@@ -1,4 +1,4 @@
-OBJECTS = source/loader.o source/kmain.o drivers/frame_buffer.o
+OBJECTS = source/loader.o source/kmain.o drivers/frame_buffer.o drivers/io.o drivers/pic.o
 
 AS = nasm
 ASFLAGS = -f elf32
@@ -19,6 +19,12 @@ source/kmain.o: source/kmain.c
 
 drivers/frame_buffer.o: drivers/frame_buffer.c drivers/frame_buffer.h
 	$(CC) $(CFLAGS) $< -o $@
+
+drivers/pic.o: drivers/pic.c drivers/pic.h drivers/types.h drivers/io.h
+	$(CC) $(CFLAGS) $< -o $@
+
+drivers/io.o: drivers/io.s
+	$(AS) $(ASFLAGS) $< -o $@
 
 kernel.elf: $(OBJECTS)
 	ld $(LDFLAGS) $(OBJECTS) -o kernel.elf
@@ -42,4 +48,4 @@ run: os.iso
 	timeout 5s qemu-system-i386 -nographic -boot d -cdrom os.iso -m 32
 
 clean:
-	rm -f source/*.o kernel.elf iso/boot/kernel.elf os.iso logQ.txt
+	rm -f source/*.o drivers/*.o kernel.elf iso/boot/kernel.elf os.iso logQ.txt
