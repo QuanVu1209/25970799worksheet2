@@ -1,6 +1,8 @@
 #include "interrupts.h"
 #include "pic.h"
 #include "io.h"
+#include "keyboard.h"
+#include "frame_buffer.h"
 
 #define IDT_COUNT 256
 #define KEYBOARD_INTERRUPT 33
@@ -19,16 +21,13 @@ void interrupts_init_descriptor(s32int index, u32int address)
 
 void interrupts_install_idt(void)
 {
-    interrupts_init_descriptor(
-        KEYBOARD_INTERRUPT,
-        (u32int)interrupt_handler_33
-    );
+    interrupts_init_descriptor(KEYBOARD_INTERRUPT,
+                               (u32int)interrupt_handler_33);
 
     idt.address = (u32int)idt_descriptors;
     idt.size = sizeof(idt_descriptors) - 1;
 
     load_idt((u32int)&idt);
-
     pic_remap(PIC_1_OFFSET, PIC_2_OFFSET);
 
     outb(PIC_1_DATA, inb(PIC_1_DATA) & ~(1 << 1));
@@ -38,8 +37,25 @@ void interrupt_handler(struct cpu_state cpu,
                        u32int interrupt,
                        struct stack_state stack)
 {
+    u8int scan_code;
+    u8int character;
+
     (void)cpu;
     (void)stack;
+
+    if (interrupt == KEYBOARD_INTERRUPT)
+    {
+        while (inb(0x64) & 1)
+        {
+            scan_code = keyboard_read_scan_code();
+            character = keyboard_scan_code_to_ascii(scan_code);
+
+            if (character != 0)
+            {
+                fb_write_char((char)character);
+            }
+        }
+    }
 
     pic_acknowledge(interrupt);
 }

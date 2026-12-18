@@ -1,4 +1,4 @@
-OBJECTS = source/loader.o source/kmain.o drivers/frame_buffer.o drivers/io.o drivers/pic.o drivers/interrupts.o drivers/interrupt_asm.o drivers/interrupt_handlers.o drivers/keyboard.o
+OBJECTS = source/loader.o source/kmain.o drivers/frame_buffer.o drivers/io.o drivers/pic.o drivers/interrupts.o drivers/interrupt_asm.o drivers/interrupt_handlers.o drivers/keyboard.o drivers/hardware_interrupt_enabler.o
 
 AS = nasm
 ASFLAGS = -f elf32
@@ -28,6 +28,9 @@ drivers/io.o: drivers/io.s
 
 drivers/keyboard.o: drivers/keyboard.c drivers/keyboard.h drivers/types.h drivers/io.h
 	$(CC) $(CFLAGS) $< -o $@
+
+drivers/hardware_interrupt_enabler.o: drivers/hardware_interrupt_enabler.s
+	$(AS) $(ASFLAGS) $< -o $@
 
 kernel.elf: $(OBJECTS)
 	ld $(LDFLAGS) $(OBJECTS) -o kernel.elf

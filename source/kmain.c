@@ -1,4 +1,6 @@
 #include "frame_buffer.h"
+#include "interrupts.h"
+#include "hardware_interrupt_enabler.h"
 
 int sum_of_three(int a, int b, int c)
 {
@@ -19,10 +21,15 @@ int kmain(void)
 {
     fb_clear();
     fb_set_colour(7, 0);
-    fb_write_string("Tiny OS framebuffer is working!\n");
-    fb_write_string("Part 1 Task 3");
+    fb_write_string("Tiny OS keyboard test\n");
+    fb_write_string("Type on the keyboard:\n");
 
-    return sum_of_three(1, 2, 3)
-         + multiply_two(4, 5)
-         + square(7);
+    interrupts_install_idt();
+    enable_hardware_interrupts();
+
+    for (;;)
+    {
+    }
+
+    return 0;
 }
