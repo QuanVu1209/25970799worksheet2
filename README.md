@@ -11,10 +11,14 @@
 
 ## Part 1 - Task 1: Boot Kernel
 
-The kernel was assembled, linked and loaded using GRUB and QEMU.
+The first kernel was assembled and linked successfully.
 
-The loader writes 0xCAFEBABE to the EAX register. The QEMU CPU log confirmed:
+The kernel was loaded using GRUB and tested with QEMU. The loader writes
+`0xCAFEBABE` to the EAX register and then enters an infinite loop.
 
+The QEMU log confirmed:
+
+```text
 EAX=CAFEBABE
 
 ## Part 1 - Task 2: Calling C from Assembly
