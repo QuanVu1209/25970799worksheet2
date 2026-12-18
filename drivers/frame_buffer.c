@@ -75,3 +75,13 @@ void fb_write_string(const char *string)
         string++;
     }
 }
+
+void fb_backspace(void)
+{
+    if (cursor_x > 0)
+    {
+        cursor_x--;
+        framebuffer[cursor_y * FB_WIDTH + cursor_x] =
+            make_entry(' ');
+    }
+}

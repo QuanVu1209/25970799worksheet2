@@ -50,10 +50,18 @@ void interrupt_handler(struct cpu_state cpu,
             scan_code = keyboard_read_scan_code();
             character = keyboard_scan_code_to_ascii(scan_code);
 
-            if (character != 0)
+            if (character == '\b')
             {
-                fb_write_char((char)character);
+                fb_backspace();
             }
+	    else if (character == '\n')
+	    {
+	     	fb_write_char('\n');
+	    }
+	    else if (character != 0)
+	    {
+		fb_write_char((char)character);
+	    }
         }
     }
 
