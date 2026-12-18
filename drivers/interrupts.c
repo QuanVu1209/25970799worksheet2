@@ -3,6 +3,7 @@
 #include "io.h"
 #include "keyboard.h"
 #include "frame_buffer.h"
+#include "input_buffer.h"
 
 #define IDT_COUNT 256
 #define KEYBOARD_INTERRUPT 33
@@ -21,16 +22,20 @@ void interrupts_init_descriptor(s32int index, u32int address)
 
 void interrupts_install_idt(void)
 {
-    interrupts_init_descriptor(KEYBOARD_INTERRUPT,
-                               (u32int)interrupt_handler_33);
+    interrupts_init_descriptor(
+        KEYBOARD_INTERRUPT,
+        (u32int)interrupt_handler_33
+    );
 
-    idt.address = (u32int)idt_descriptors;
+    idt.address = (u32int)&idt_descriptors;
     idt.size = sizeof(idt_descriptors) - 1;
 
     load_idt((u32int)&idt);
+
     pic_remap(PIC_1_OFFSET, PIC_2_OFFSET);
 
-    outb(PIC_1_DATA, 0xFD); outb(PIC_2_DATA, 0xFF);
+    outb(PIC_1_DATA, 0xFD);
+    outb(PIC_2_DATA, 0xFF);
 }
 
 void interrupt_handler(struct cpu_state cpu,
@@ -52,16 +57,19 @@ void interrupt_handler(struct cpu_state cpu,
 
             if (character == '\b')
             {
+                input_buffer_backspace();
                 fb_backspace();
             }
-	    else if (character == '\n')
-	    {
-	     	fb_write_char('\n');
-	    }
-	    else if (character != 0)
-	    {
-		fb_write_char((char)character);
-	    }
+            else if (character == '\n')
+            {
+                input_buffer_put('\n');
+                fb_write_char('\n');
+            }
+            else if (character != 0)
+            {
+                input_buffer_put((char)character);
+                fb_write_char((char)character);
+            }
         }
     }
 
