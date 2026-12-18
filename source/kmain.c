@@ -1,6 +1,7 @@
 #include "frame_buffer.h"
 #include "interrupts.h"
 #include "hardware_interrupt_enabler.h"
+#include "terminal.h"
 
 int sum_of_three(int a, int b, int c)
 {
@@ -21,15 +22,11 @@ int kmain(void)
 {
     fb_clear();
     fb_set_colour(7, 0);
-    fb_write_string("Tiny OS keyboard test\n");
-    fb_write_string("Type on the keyboard:\n");
 
     interrupts_install_idt();
     enable_hardware_interrupts();
 
-    for (;;)
-    {
-    }
+    terminal_run();
 
     return 0;
 }
